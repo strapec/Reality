@@ -21,7 +21,7 @@ $gray-900: #212529 !default;
 $black:    #000 !default;
 
 $grays: () !default;
-// stylelint-disable-next-line scss/dollar-variable-default
+// stylelint-disable-next-line ../assets/scss/dollar-variable-default
 $grays: map-merge(
   (
     "100": $gray-100,
@@ -50,7 +50,7 @@ $teal:    #20c997 !default;
 $cyan:    #53cde2 !default;
 
 $colors: () !default;
-// stylelint-disable-next-line scss/dollar-variable-default
+// stylelint-disable-next-line ../assets/scss/dollar-variable-default
 $colors: map-merge(
   (
     "blue":       $blue,
@@ -85,7 +85,7 @@ $gray-3: #c4c7ce;
 $gray-4: #edf0f5;
 
 $theme-colors: () !default;
-// stylelint-disable-next-line scss/dollar-variable-default
+// stylelint-disable-next-line ../assets/scss/dollar-variable-default
 $theme-colors: map-merge(
   (
     "primary":    $primary,
@@ -132,7 +132,7 @@ $enable-print-styles:       true !default;
 
 $spacer: 1rem !default;
 $spacers: () !default;
-// stylelint-disable-next-line scss/dollar-variable-default
+// stylelint-disable-next-line ../assets/scss/dollar-variable-default
 $spacers: map-merge(
   (
     0: 0,
@@ -147,7 +147,7 @@ $spacers: map-merge(
 
 // This variable affects the `.h-*` and `.w-*` classes.
 $sizes: () !default;
-// stylelint-disable-next-line scss/dollar-variable-default
+// stylelint-disable-next-line ../assets/scss/dollar-variable-default
 $sizes: map-merge(
   (
     25: 25%,
