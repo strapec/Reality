@@ -83,7 +83,7 @@ include_once 'partials/header.php';
           <div class="col-md-12">
             <div class="view-options bg-white py-3 px-3 d-md-flex align-items-center">
               <div class="mr-auto">
-                <a href="index.php" class="icon-view view-module"><span class="icon-view_module"></span></a>
+                <a href="home.php" class="icon-view view-module"><span class="icon-view_module"></span></a>
                 <a href="view-list.php" class="icon-view view-list active"><span class="icon-view_list"></span></a>
                 
               </div>
