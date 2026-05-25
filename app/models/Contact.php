@@ -1,41 +1,43 @@
 <?php
-declare(strict_types=1);
-
-class ContactForm
+class Contact
 {
+    private PDO $db;
     private string $name;
     private string $email;
     private string $message;
 
-    public function __construct(string $name, string $email, string $message)
+    public function __construct(PDO $db, array $data)
     {
-        $this->name = trim($name);
-        $this->email = trim($email);
-        $this->message = trim($message);
+        $this->db = $db;
+        $this->name = trim($data['name'] ?? '');
+        $this->email = trim($data['email'] ?? '');
+        $this->subject = trim($data['subject'] ?? '');
+        $this->message = trim($data['message'] ?? '');
     }
 
-    public function send(string $filePath): void
+    public function store(): bool
     {
-        // jednoduchá validácia
-        if ($this->name === '' || $this->email === '' || $this->message === '') {
+        // validácia
+        if ($this->name === '' || $this->email === ''|| $this->subject === ''|| $this->message === '') {
             echo "Vyplň všetky polia!";
-            return;
+            return false;
         }
 
         if (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
             echo "Email nemá správny formát!";
-            return;
+            return false;
         }
 
-        // zápis do súboru
-        $record = "--------------------------" . PHP_EOL;
-        $record .= "Meno: {$this->name}" . PHP_EOL;
-        $record .= "Email: {$this->email}" . PHP_EOL;
-        $record .= "Správa: {$this->message}" . PHP_EOL;
-        $record .= "Dátum: " . date("Y-m-d H:i:s") . PHP_EOL;
+        $sql = "INSERT INTO contacts (name, email, subject, message)
+                VALUES (:name, :email, :subject, :message)";
 
-        file_put_contents($filePath, $record, FILE_APPEND);
+        $stmt = $this->db->prepare($sql);
 
-        echo "Správa bola uložená!";
+        return $stmt->execute([
+            'name' => $this->name,
+            'email' => $this->email,
+            'subject' => $this->subject,
+            'message' => $this->message
+        ]);
     }
 }

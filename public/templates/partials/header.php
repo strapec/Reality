@@ -1,5 +1,8 @@
 <?php
-  require '../../app/core/Helper.php'
+  require '../../app/core/Helper.php';
+  require '../../app/models/Contact.php';
+  require '../../app/core/Database.php';
+
 ?>
 
 <!DOCTYPE html>
