@@ -53,7 +53,7 @@
         <div class="container py-1">
           <div class="row align-items-center">
             <div class="col-8 col-md-8 col-lg-4">
-              <h1 class="mb-0"><a href="home.php" class="text-white h2 mb-0"><strong>Homeland<span class="text-danger">.</span></strong></a></h1>
+              <h1 class="mb-0"><a href="home.php" class="text-white h2 mb-0"><strong>Reality<span class="text-danger">.</span></strong></a></h1>
             </div>
             <div class="col-4 col-md-4 col-lg-8">
               <nav class="site-navigation text-right text-md-right" role="navigation">
@@ -62,29 +62,13 @@
 
                 <ul class="site-menu js-clone-nav d-none d-lg-block">
                   <li class="active">
-                    <a href="home.php">Home</a>
+                    <a href="home.php">Domov</a>
                   </li>
-                  <li><a href="buy.php">Buy</a></li>
-                  <li><a href="rent.php">Rent</a></li>
+                  <li><a href="buy.php">Kúpa</a></li>
+                  <li><a href="rent.php">Prenájom</a></li>
                   <li class="has-children">
-                    <a href="properties.php">Properties</a>
-                    <ul class="dropdown arrow-top">
-                      <li><a href="#">Condo</a></li>
-                      <li><a href="#">Property Land</a></li>
-                      <li><a href="#">Commercial Building</a></li>
-                      <li class="has-children">
-                        <a href="#">Sub Menu</a>
-                        <ul class="dropdown">
-                          <li><a href="#">Menu One</a></li>
-                          <li><a href="#">Menu Two</a></li>
-                          <li><a href="#">Menu Three</a></li>
-                        </ul>
-                      </li>
-                    </ul>
-                  </li>
-                  <li><a href="blog.php">Blog</a></li>
-                  <li><a href="about.php">About</a></li>
-                  <li><a href="contact.php">Contact</a></li>
+                  <li><a href="about.php">O nás</a></li>
+                  <li><a href="contact.php">Kontakt</a></li>
                 </ul>
               </nav>
             </div>

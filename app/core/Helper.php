@@ -6,7 +6,7 @@ class Helper
     {
         $script = $_SERVER['SCRIPT_NAME'];
         $page = ucfirst(basename($script, '.php'));
-        return 'TechBlog - ' . $page;
+        return 'Reality - ' . $page;
     }
     
     public static function log(string $message): void
