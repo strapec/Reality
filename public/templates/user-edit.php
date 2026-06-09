@@ -2,6 +2,18 @@
 require_once '../../app/core/App.php';
 App::init();
 
+// Spustenie session, ak ešte nebeží
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Kontrola, či je používateľ prihlásený
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    // Ak nie je prihlásený, vytvoríme Redirect a pošleme ho na login
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
+
 // POZOR: Načítame súbor User.php, v ktorom sa nachádza trieda Agent
 require_once '../../app/models/User.php'; 
 

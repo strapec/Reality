@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 $estateModel   = class_exists('Estate') ? new Estate() : null;
 $categoryModel = class_exists('Category') ? new Category() : null;
@@ -15,8 +25,8 @@ try {
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if (!$id) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 // 1. Spracovanie akcie: Mazanie samostatnej fotky cez POST
@@ -45,8 +55,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
         } catch (Exception $e) {}
     }
-    header("Location: " . $_SERVER['PHP_SELF'] . "?id=" . $id);
-    exit;
+    
+    $redirect = new Redirect($_SERVER['PHP_SELF'] . "?id=" . $id);
+    $redirect->redirect();
 }
 
 // 2. Načítanie existujúcich dát inzerátu (Bezpečne priamo cez PDO)
@@ -60,8 +71,8 @@ if ($db) {
 }
 
 if (!$singlePost) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 // Načítanie dát pre selecty
@@ -85,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
     $title       = trim($_POST['title'] ?? '');
     $text        = trim($_POST['text'] ?? ''); 
     $status      = $_POST['status'] ?? 'draft'; 
-    $offer_type  = $_POST['offer_type'] ?? 'FOR SALE'; // Pridaný odchyt nového ENUM stĺpca
+    $offer_type  = $_POST['offer_type'] ?? 'FOR SALE'; 
     $price       = floatval($_POST['price'] ?? 0);
     $land_area   = intval($_POST['land_area'] ?? 0);
     $bedrooms    = intval($_POST['bedrooms'] ?? 0);
@@ -98,7 +109,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
     if ($title && $text && $price > 0) {
         if ($db) {
             try {
-                // Pridané "offer_type = :offer_type" do SQL UPDATE príkazu
                 $stmtUpdate = $db->prepare("UPDATE estates SET 
                     title = :title, text = :text, status = :status, offer_type = :offer_type, price = :price, 
                     land_area = :land_area, bedrooms = :bedrooms, bathrooms = :bathrooms, 
@@ -109,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
                     'title'       => $title,
                     'text'        => $text,
                     'status'      => $status,
-                    'offer_type'  => $offer_type, // Dosadenie hodnoty do SQL
+                    'offer_type'  => $offer_type, 
                     'price'       => $price,
                     'land_area'   => $land_area,
                     'bedrooms'    => $bedrooms,
@@ -122,7 +132,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
             } catch (Exception $e) {}
         }
 
-        // Aktualizácia hlavnej fotky
         if ($mainPhotoId > 0 && $db) {
             try {
                 $stmtReset = $db->prepare("UPDATE photos SET is_main = 0 WHERE ID_estate = :id_estate");
@@ -133,7 +142,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
             } catch (Exception $e) {}
         }
 
-        // Nahrávanie nových fotiek
         if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
             $uploadDir = realpath(__DIR__ . '/../../public') . '/uploads/';
 
@@ -178,11 +186,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
             }
         }
 
-        header("Location: admin.php");
-        exit;
+        $redirect = new Redirect('admin.php');
+        $redirect->redirect();
     }
 }
 
+// 2. KONTROLA DUPLICITY: Ak ti lišta stále svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 
@@ -194,7 +203,7 @@ include 'partials/header-admin.php';
     <div class="card">
         <div class="card-header">
             <div>
-                <h3 class="card-title">Formulár na vytvorenie nového inzerátu</h3>
+                <h3 class="card-title">Formulár na úpravu inzerátu</h3>
             </div>
             <span class="badge badge-red">Upraviť</span>
         </div>

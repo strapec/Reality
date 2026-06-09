@@ -1,4 +1,19 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once '../../app/core/App.php';
+App::init();
+
+// Kontrola prihlásenia - ak nie je prihlásený, otoč ho na login.php
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
+
+// ... tvoj prípadný ďalší PHP kód pre nastavenia ...
+
     include 'partials/header-admin.php';
 ?>
 

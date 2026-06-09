@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na úplne prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 $category = new Category();
 
@@ -13,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id && $name !== '') {
         $category->update($id, $name);
 
-        // Po úspešnom uložení presmerujeme na admin.php
-        header("Location: admin.php");
-        exit;
+        // Po úspešnom uložení presmerujeme na admin.php pomocou objektu Redirect
+        $redirect = new Redirect('admin.php');
+        $redirect->redirect();
     }
 }
 
@@ -23,21 +33,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if (!$id) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 $cat = $category->find($id);
 
 if (!$cat) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 // Bezpečné vytiahnutie hodnôt z objektu alebo poľa pre formulár
 $cat_id   = is_object($cat) ? ($cat->ID_category ?? $cat->id ?? 0) : ($cat['ID_category'] ?? $cat['id'] ?? 0);
 $cat_name = is_object($cat) ? ($cat->name ?? '') : ($cat['name'] ?? '');
 
+// 2. KONTROLA DUPLICITY: Ak ti lišta stále svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 

@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 $estateModel   = class_exists('Estate') ? new Estate() : null;
 $categoryModel = class_exists('Category') ? new Category() : null;
@@ -26,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title       = trim($_POST['title'] ?? '');
     $text        = trim($_POST['text'] ?? ''); 
     $status      = $_POST['status'] ?? 'draft'; 
-    $offer_type  = $_POST['offer_type'] ?? 'FOR SALE'; // Načítanie nového stĺpca z formulára
+    $offer_type  = $_POST['offer_type'] ?? 'FOR SALE'; 
     $price       = floatval($_POST['price'] ?? 0);
     $land_area   = intval($_POST['land_area'] ?? 0);
     $bedrooms    = intval($_POST['bedrooms'] ?? 0);
@@ -37,7 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($title && $text && $price > 0 && $estateModel) {
         
-        // Vytvorenie inzerátu cez existujúci model
         $success = $estateModel->create(
             $title, $text, $status, $price, $land_area, $bedrooms, $bathrooms, $id_location, $id_category, $id_agent
         );
@@ -53,7 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } catch (PDOException $eId) { }
             }
 
-            // POISTKA: Priamy zápis offer_type do vytvoreného inzerátu cez PDO (ak ho model nepodporuje)
             if ($lastEstateId && $db) {
                 try {
                     $stmtOfferType = $db->prepare("UPDATE estates SET offer_type = :offer_type WHERE ID_estate = :id");
@@ -64,7 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } catch (Exception $eOffer) {}
             }
 
-            // Nahrávanie fotiek pomocou unikátneho ID (bez SEO premenovávania)
             if ($lastEstateId && isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
                 $uploadDir = realpath(__DIR__ . '/../../public') . '/uploads/';
 
@@ -87,8 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             if (move_uploaded_file($tmpName, $finalPath)) {
                                 $dbPath = 'uploads/' . $imageName;
-
-                                // Prvá úspešne nahraná fotka v cykle dostane is_main = 1, ostatné 0
                                 $isMainValue = ($imgCounter === 1) ? 1 : 0;
 
                                 try {
@@ -107,12 +112,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            header("Location: admin.php");
-            exit;
+            // OPRAVA: Presmerovanie cez tvoj overený Redirect model
+            $redirect = new Redirect('admin.php');
+            $redirect->redirect();
         }
     }
 }
 
+// 2. KONTROLA DUPLICITY: Ak ti lišta stále svieti 2x, vymaž tento riadok nižšie, 
+// pretože header už automaticky načítava tvoj App::init();
 include 'partials/header-admin.php';
 ?>
 
@@ -220,8 +228,8 @@ include 'partials/header-admin.php';
                 <div>
                     <label>Status</label>
                     <select name="status" style="width:100%; padding:0.85rem 1rem;">
-                        <option value="draft">Zverejnený</option>
-                        <option value="published">Skrytý</option>
+                        <option value="published">Zverejnený</option>
+                        <option value="draft">Skrytý (Koncept)</option>
                     </select>
                 </div>
             </div>
@@ -240,6 +248,7 @@ include 'partials/header-admin.php';
 </main>
 
 <script>
+// Pôvodný JavaScript na náhľad fotiek zostáva plne funkčný...
 document.getElementById('image-input').addEventListener('change', function(event) {
     const container = document.getElementById('preview-container');
     container.innerHTML = ''; 

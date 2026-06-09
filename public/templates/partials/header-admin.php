@@ -195,10 +195,29 @@
                         </button>
                     </div>
 
-                    <button class="user-menu">
-                        <div class="user-avatar">A</div>
-                        <span class="user-name">Admin</span>
-                    </button>
+                    <?php
+                // Uistíme sa, že session beží, aby sme vedeli prečítať meno
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Vytiahneme meno zo session (ak tam nie je, dáme zálohu "Admin")
+$fullName = $_SESSION['user_name'] ?? 'Admin';
+
+// Rozdelíme meno na časti podľa medzier (napr. "Ján Novák" -> ["Ján", "Novák"])
+$nameParts = explode(' ', trim($fullName));
+
+// 1. Vezmeme iba krstné meno
+$firstName = $nameParts[0];
+
+// 2. Vezmeme prvé písmeno (ošetrené aj pre diakritiku ako Š, Č, Ľ...) a zväčšíme ho
+$firstLetter = mb_strtoupper(mb_substr($firstName, 0, 1, 'UTF-8'), 'UTF-8');
+?>
+
+<button class="user-menu">
+    <div class="user-avatar"><?php echo htmlspecialchars($firstLetter); ?></div>
+    <span class="user-name"><?php echo htmlspecialchars($firstName); ?></span>
+</button>
 
                     <a href="logout.php" class="btn-logout" title="Logout">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

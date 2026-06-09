@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na úplne prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je užívateľ prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 // Inicializácia pripojenia k databáze
 $db = null;
@@ -31,11 +41,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Bezpečné presmerovanie pomocou čistého PHP (odstránená chyba s Redirect)
-        header("Location: admin.php");
-        exit;
+        // Bezpečné presmerovanie cez tvoj Redirect objekt
+        $redirect = new Redirect('admin.php');
+        $redirect->redirect();
     }
 }
+
+// 2. KONTROLA DUPLICITY: Ak ti horná lišta svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 

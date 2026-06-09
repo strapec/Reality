@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na úplne prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je užívateľ prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 // Inicializácia modelu Lokácie
 $locationModel = new Location();
@@ -15,18 +25,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Volanie metódy z modelu, ktorá zabezpečí zápis do DB
         $locationModel->create($name);
 
-        // Bezpečné presmerovanie späť na admin.php
-        header("Location: admin.php");
-        exit;
+        // Bezpečné presmerovanie späť na admin.php pomocou objektu Redirect
+        $redirect = new Redirect('admin.php');
+        $redirect->redirect();
     }
 }
 
+// 2. KONTROLA DUPLICITY: Ak ti horná lišta svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 
 <main class="main-content">
     <div class="page-header">
-        <h1 class="greeting">Vytvoriť Lokalitu</h1>
+        <h1 class="greeting">Vytvoriť Lokalitet</h1>
     </div>
 
     <div class="card">

@@ -1,7 +1,17 @@
 <?php
+// 1. POISTKA PROTI DUPLICITE: Session musí začať na úplne prvom riadku
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once '../../app/core/App.php';
 App::init();
+
+// Kontrola prihlásenia - ak nie je užívateľ prihlásený, smer login
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
 
 // Zmena na model Location
 $location = new Location();
@@ -15,9 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Použitie modelu lokácie
         $location->update($id, $name);
 
-        // Po úspešnom uložení presmerujeme na admin.php
-        header("Location: admin.php");
-        exit;
+        // Po úspešnom uložení presmerujeme na admin.php pomocou objektu Redirect
+        $redirect = new Redirect('admin.php');
+        $redirect->redirect();
     }
 }
 
@@ -25,22 +35,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if (!$id) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 // Vyhľadanie lokácie
 $loc = $location->find($id);
 
 if (!$loc) {
-    header("Location: admin.php");
-    exit;
+    $redirect = new Redirect('admin.php');
+    $redirect->redirect();
 }
 
 // Bezpečné vytiahnutie hodnôt z objektu alebo poľa pre formulár (upravené na ID_location)
 $loc_id   = is_object($loc) ? ($loc->ID_location ?? $loc->id ?? 0) : ($loc['ID_location'] ?? $loc['id'] ?? 0);
 $loc_name = is_object($loc) ? ($loc->name ?? '') : ($loc['name'] ?? '');
 
+// 2. KONTROLA DUPLICITY: Ak ti horná lišta svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 

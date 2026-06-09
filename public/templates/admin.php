@@ -2,6 +2,18 @@
 require_once '../../app/core/App.php';
 App::init();
 
+// Spustenie session, ak ešte nebeží
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Kontrola, či je používateľ prihlásený
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    // Ak nie je prihlásený, vytvoríme Redirect a pošleme ho na login
+    $redirect = new Redirect('login.php');
+    $redirect->redirect();
+}
+
 $category = new Category();
 $estate = new Estate();
 $agent = new Agent();
@@ -155,9 +167,9 @@ include 'partials/header-admin.php';
                                 <?php 
                                 $offerType = strtoupper(trim($e['offer_type'] ?? ''));
                                 if ($offerType === 'FOR SALE'): ?>
-                                    <span class="badge" style="background-color: #e44428; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold;">FOR SALE</span>
+                                    <span class="badge" style="background-color: #e44428; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold;">NA PREDAJ</span>
                                 <?php elseif ($offerType === 'FOR RENT'): ?>
-                                    <span class="badge" style="background-color: #226b1b; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold;">FOR RENT</span>
+                                    <span class="badge" style="background-color: #226b1b; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold;">NA PRENÁJOM</span>
                                 <?php endif; ?>
                             </td>
 

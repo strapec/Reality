@@ -1,3 +1,27 @@
+<?php
+require_once '../../app/core/App.php';
+App::init();
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Vymažeme všetky dáta zo session
+$_SESSION = [];
+
+// Zničíme session cookie v prehliadači
+if (ini_get("session.use_cookies")) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000,
+        $params["path"], $params["domain"],
+        $params["secure"], $params["httponly"]
+    );
+}
+
+// Zničíme session na serveri
+session_destroy();
+?>
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -25,10 +49,6 @@
                     </div>
 
                     <h1 style="margin: 0 0 0.75rem;">Boli ste odhlásený</h1>
-                    <p style="margin: 0 0 1.5rem; color: var(--text-secondary); line-height: 1.6;">
-                        Toto je ukážková logout stránka pre admin rozhranie.  
-                        Neskôr sem môže pribudnúť reálne odhlásenie session a presmerovanie na login.
-                    </p>
 
                     <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
                         <a href="login.php" class="btn">Prejsť na Login</a>
