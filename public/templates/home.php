@@ -1,36 +1,76 @@
-<?php 
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 include_once 'partials/header.php';
+
+// Tvoj overený spôsob načítania modelov
+require_once '../../app/models/Post.php';
+require_once '../../app/models/Category.php';
+require_once '../../app/models/Location.php';
+
+// Inicializácia modelov
+$estateModel   = new Estate();
+$categoryModel = new Category();
+$locationModel = new Location();
+
+// Načítanie dát z DB
+$allProperties = $estateModel->all(); 
+$categories    = $categoryModel->all(); 
+$locations     = $locationModel->all(); 
+
+// Prvé 3 inzeráty do slideru
+$sliderProperties = array_slice($allProperties, 0, 3); 
 ?>
 
 <div class="slide-one-item home-slider owl-carousel">
+    <?php if (!empty($sliderProperties)): ?>
+        <?php foreach ($sliderProperties as $slide): ?>
+            <?php 
+                $s_title = $slide['title'] ?? 'Bez názvu';
+                $s_price = $slide['price'] ?? 0;
+                $s_type  = $slide['offer_type'] ?? 'Sale'; 
+                $s_id    = $slide['ID_estate'] ?? $slide['id'] ?? 0;
+                
+                // Názov fotky z tabuľky photos (stĺpec path prepojený cez AS main_image)
+                $s_image = $slide['main_image'] ?? ''; 
 
-      <div class="site-blocks-cover overlay" style="background-image: url(../assets/images/hero_bg_1.jpg);" data-aos="fade" data-stellar-background-ratio="0.5">
-        <div class="container">
-          <div class="row align-items-center justify-content-center text-center">
-            <div class="col-md-10">
-              <span class="d-inline-block bg-success text-white px-3 mb-3 property-offer-type rounded">For Rent</span>
-              <h1 class="mb-2">871 Crenshaw Blvd</h1>
-              <p class="mb-5"><strong class="h2 text-success font-weight-bold">$2,250,500</strong></p>
-              <p><a href="#" class="btn btn-white btn-outline-white py-3 px-5 rounded-0 btn-2">See Details</a></p>
-            </div>
-          </div>
-        </div>
-      </div>  
+                if (strtolower($s_type) === 'rent') {
+                    $badgeText = 'Na prenájom';
+                    $badgeClass = 'bg-success';
+                } else {
+                    $badgeText = 'Na predaj';
+                    $badgeClass = 'bg-danger';
+                }
 
-      <div class="site-blocks-cover overlay" style="background-image: url(../assets/images/hero_bg_2.jpg);" data-aos="fade" data-stellar-background-ratio="0.5">
-        <div class="container">
-          <div class="row align-items-center justify-content-center text-center">
-            <div class="col-md-10">
-              <span class="d-inline-block bg-danger text-white px-3 mb-3 property-offer-type rounded">For Sale</span>
-              <h1 class="mb-2">625 S. Berendo St</h1>
-              <p class="mb-5"><strong class="h2 text-success font-weight-bold">$1,000,500</strong></p>
-              <p><a href="#" class="btn btn-white btn-outline-white py-3 px-5 rounded-0 btn-2">See Details</a></p>
-            </div>
-          </div>
-        </div>
-      </div>  
+                // FIX: Ak v DB existuje názov fotky, natvrdo vygenerujeme overenú cestu pre prehliadač.
+                // OPRAVA PRE SLIDER: Odstránili sme slovo uploads, keďže už ide z databázy
+                if (!empty($s_image)) {
+                    $imagePath = "../" . htmlspecialchars($s_image);
+                } else {
+                    $imagePath = "images/hero_bg_1.jpg";
+                }
+            ?>
+            
+            <div class="site-blocks-cover overlay" style="background-image: url('<?php echo $imagePath; ?>');" data-aos="fade" data-stellar-background-ratio="0.5">
+                <div class="container">
+                  <div class="row align-items-center justify-content-center text-center">
+                    <div class="col-md-10">
+                      <span class="d-inline-block text-white px-3 mb-3 property-offer-type rounded <?php echo $badgeClass; ?>">
+                          <?php echo $badgeText; ?>
+                      </span>
+                      <h1 class="mb-2"><?php echo htmlspecialchars($s_title); ?></h1>
+                      <p class="mb-5"><strong class="h2 text-success font-weight-bold"><?php echo number_format($s_price, 0, ',', ' '); ?> €</strong></p>
+                      <p><a href="property-details.php?id=<?php echo $s_id; ?>" class="btn btn-white btn-outline-white py-3 px-5 rounded-0 btn-2">Zobraziť detaily</a></p>
+                    </div>
+                  </div>
+                </div>
+            </div>  
 
-    </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>
 
 
     <div class="site-section site-section-sm pb-0">
@@ -39,7 +79,7 @@ include_once 'partials/header.php';
           <form class="form-search col-md-12" style="margin-top: -100px;">
             <div class="row  align-items-end">
               <div class="col-md-3">
-                <label for="list-types">Listing Types</label>
+                <label for="list-types">Kategória</label>
                 <div class="select-wrap">
                   <span class="icon icon-arrow_drop_down"></span>
                   <select name="list-types" id="list-types" class="form-control d-block rounded-0">
@@ -50,7 +90,7 @@ include_once 'partials/header.php';
                 </div>
               </div>
               <div class="col-md-3">
-                <label for="offer-types">Offer Type</label>
+                <label for="offer-types">Typ Ponuky</label>
                 <div class="select-wrap">
                   <span class="icon icon-arrow_drop_down"></span>
                   <select name="offer-types" id="offer-types" class="form-control d-block rounded-0">
@@ -61,7 +101,7 @@ include_once 'partials/header.php';
                 </div>
               </div>
               <div class="col-md-3">
-                <label for="select-city">Select City</label>
+                <label for="select-city">Vybrať Lokalitu</label>
                 <div class="select-wrap">
                   <span class="icon icon-arrow_drop_down"></span>
                   <select name="select-city" id="select-city" class="form-control d-block rounded-0">
@@ -493,48 +533,6 @@ include_once 'partials/header.php';
         </div>
       </div>
     </div>
-
-    <div class="site-section bg-light">
-      <div class="container">
-        <div class="row justify-content-center mb-5">
-          <div class="col-md-7 text-center">
-            <div class="site-section-title">
-              <h2>Recent Blog</h2>
-            </div>
-            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Debitis maiores quisquam saepe architecto error corporis aliquam. Cum ipsam a consectetur aut sunt sint animi, pariatur corporis, eaque, deleniti cupiditate officia.</p>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-6 col-lg-4 mb-5" data-aos="fade-up" data-aos-delay="100">
-            <a href="#"><img src="../assets/images/img_4.jpg" alt="Image" class="img-fluid"></a>
-            <div class="p-4 bg-white">
-              <span class="d-block text-secondary small text-uppercase">Jan 20th, 2019</span>
-              <h2 class="h5 text-black mb-3"><a href="#">Art Gossip by Mike Charles</a></h2>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Alias enim, ipsa exercitationem veniam quae sunt.</p>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4 mb-5" data-aos="fade-up" data-aos-delay="200">
-            <a href="#"><img src="../assets/images/img_2.jpg" alt="Image" class="img-fluid"></a>
-            <div class="p-4 bg-white">
-              <span class="d-block text-secondary small text-uppercase">Jan 20th, 2019</span>
-              <h2 class="h5 text-black mb-3"><a href="#">Art Gossip by Mike Charles</a></h2>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Alias enim, ipsa exercitationem veniam quae sunt.</p>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4 mb-5" data-aos="fade-up" data-aos-delay="300">
-            <a href="#"><img src="../assets/images/img_3.jpg" alt="Image" class="img-fluid"></a>
-            <div class="p-4 bg-white">
-              <span class="d-block text-secondary small text-uppercase">Jan 20th, 2019</span>
-              <h2 class="h5 text-black mb-3"><a href="#">Art Gossip by Mike Charles</a></h2>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Alias enim, ipsa exercitationem veniam quae sunt.</p>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </div>
-
     
     <div class="site-section">
     <div class="container">
@@ -612,8 +610,6 @@ include_once 'partials/header.php';
         </div>
     </div>
     </div>
-    
-
-<?php 
+ <?php 
 include 'partials/footer.php';
-?>
+?>   
