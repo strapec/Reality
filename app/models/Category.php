@@ -28,6 +28,26 @@ class Category
         }
     }
 
+        public function allhome(): array
+{
+    try {
+        // SQL dopyt obalený v bezpečnom try-catch bloku
+        // Uisti sa, že tvoja tabuľka sa v DB volá presne takto (veľké/malé písmená)
+        $sql = "SELECT * FROM categories ORDER BY name ASC"; 
+        
+        $stmt = $this->db->query($sql);
+        if ($stmt) {
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+        return [];
+    } catch (\PDOException $e) {
+        // Ak dopyt zlyhá, web nespadne, ale vráti prázdne pole
+        return [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+
     public function find(int $id): object|false
     {
         try {

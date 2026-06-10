@@ -31,7 +31,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// 2. KONTROLA DUPLICITY: Ak ti horná lišta svieti 2x, vymaž tento riadok nižšie
 include 'partials/header-admin.php';
 ?>
 

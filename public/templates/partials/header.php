@@ -64,8 +64,6 @@
                   <li class="active">
                     <a href="home.php">Domov</a>
                   </li>
-                  <li><a href="buy.php">Kúpa</a></li>
-                  <li><a href="rent.php">Prenájom</a></li>
                   <li class="has-children">
                   <li><a href="about.php">O nás</a></li>
                   <li><a href="contact.php">Kontakt</a></li>

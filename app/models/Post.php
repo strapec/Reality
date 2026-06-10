@@ -35,6 +35,31 @@ class Estate
     }
 }
 
+public function allhome(): array
+{
+    try {
+        $sql = "SELECT e.*, 
+                       l.name AS location_name, 
+                       c.name AS category_name, 
+                       a.name AS agent_name,
+                       p.path AS main_image
+                FROM estates e
+                JOIN locations l ON e.ID_location = l.ID_location
+                JOIN categories c ON e.ID_category = c.ID_category
+                JOIN agents a ON e.ID_agent = a.ID_user
+                LEFT JOIN photos p ON e.ID_estate = p.ID_estate AND p.is_main = 1
+                WHERE e.status = 'published' -- TÁTO PODMIENKA ZABEZPEČÍ FILTROVANIE
+                ORDER BY e.ID_estate DESC";
+
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $e) {
+        Helper::log("Estate::all ERROR: " . $e->getMessage(), 'ERROR');
+        return [];
+    }
+}
+
     // Nájde jeden konkrétny inzerát podľa ID
     public function find(int $id): array|false
     {

@@ -6,7 +6,7 @@ include_once 'partials/header.php';
       <div class="container">
         <div class="row align-items-center justify-content-center text-center">
           <div class="col-md-10">
-            <h1 class="mb-2">Contact Us</h1>
+            <h1 class="mb-2">Kontaktujte Nás</h1>
           </div>
         </div>
       </div>

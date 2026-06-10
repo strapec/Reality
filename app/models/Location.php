@@ -17,6 +17,26 @@ class Location {
             return [];
         }
     }
+        public function allhome(): array
+{
+    try {
+        // SQL dopyt s zoradením podľa abecedy.
+        // SKONTROLUJ: Volá sa tvoja tabuľka v DB naozaj 'locations' (množné číslo)?
+        // Ak sa volá 'location', prepíš to nižšie.
+        $sql = "SELECT * FROM locations ORDER BY name ASC"; 
+        
+        $stmt = $this->db->query($sql);
+        if ($stmt) {
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+        return [];
+    } catch (\PDOException $e) {
+        // Ak dopyt zlyhá (napr. kvôli zlému názvu tabuľky), vráti prázdne pole a nezhodí web
+        return [];
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
 
     // Nájdenie jednej konkrétnej lokácie (využiješ pri Location Edit)
     public function find($id) {
