@@ -5,3 +5,20 @@
 [2026-06-09 13:14:23] Category::update ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'WHERE ID_category = '10'' at line 3
 [2026-06-09 13:16:18] Category::update ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'WHERE ID_category = '10'' at line 3
 [2026-06-09 16:02:24] Agent::create - SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'Kapubar.mostovsky@reality.sk' for key 'email_UNIQUE'
+[2026-06-10 23:07:48] Estate::findPublished ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'a.phone' in 'field list'
+[2026-06-10 23:07:49] Estate::findPublished ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'a.phone' in 'field list'
+[2026-06-10 23:10:11] Estate::find ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a.email AS agent_email
+                FROM estates e
+                LEFT ...' at line 5
+[2026-06-10 23:12:45] Estate::find ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a.email AS agent_email
+                FROM estates e
+                LEFT ...' at line 5
+[2026-06-10 23:13:32] Estate::find ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a.email AS agent_email
+                FROM estates e
+                LEFT ...' at line 5
+[2026-06-10 23:13:38] Estate::find ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a.email AS agent_email
+                FROM estates e
+                LEFT ...' at line 5
+[2026-06-10 23:14:23] Estate::find ERROR: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a.email AS agent_email
+                FROM estates e
+                LEFT ...' at line 5

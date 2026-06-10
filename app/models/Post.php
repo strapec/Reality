@@ -60,6 +60,52 @@ public function allhome(): array
     }
 }
 
+public function search($categoryId = null, $offerType = null, $locationId = null): array
+{
+    try {
+        // Základný dopyt pre publikované inzeráty
+        $sql = "SELECT e.*, 
+                       l.name AS location_name, 
+                       c.name AS category_name, 
+                       a.name AS agent_name,
+                       p.path AS main_image
+                FROM estates e
+                JOIN locations l ON e.ID_location = l.ID_location
+                JOIN categories c ON e.ID_category = c.ID_category
+                JOIN agents a ON e.ID_agent = a.ID_user
+                LEFT JOIN photos p ON e.ID_estate = p.ID_estate AND p.is_main = 1
+                WHERE e.status = 'published'";
+        
+        $params = [];
+
+        // Dynamické pridávanie podmienok podľa vyplneného filtra
+        if (!empty($categoryId)) {
+            $sql .= " AND e.ID_category = :category_id";
+            $params['category_id'] = $categoryId;
+        }
+
+        if (!empty($offerType)) {
+            $sql .= " AND e.offer_type = :offer_type";
+            $params['offer_type'] = $offerType;
+        }
+
+        if (!empty($locationId)) {
+            $sql .= " AND e.ID_location = :location_id";
+            $params['location_id'] = $locationId;
+        }
+
+        $sql .= " ORDER BY e.ID_estate DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $e) {
+        Helper::log("Estate::search ERROR: " . $e->getMessage(), 'ERROR');
+        return [];
+    }
+}
+
     // Nájde jeden konkrétny inzerát podľa ID
     public function find(int $id): array|false
     {
@@ -84,6 +130,43 @@ public function allhome(): array
             return false;
         }
     }
+
+    public function findPublished(int $id): array|false
+{
+    try {
+        $sql = "SELECT e.*, 
+                       l.name AS location_name, 
+                       c.name AS category_name, 
+                       a.name AS agent_name,
+                       a.email AS agent_email
+                FROM estates e
+                LEFT JOIN locations l ON e.ID_location = l.ID_location
+                LEFT JOIN categories c ON e.ID_category = c.ID_category
+                LEFT JOIN agents a ON e.ID_agent = a.ID_user
+                WHERE e.ID_estate = :id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $e) {
+        Helper::log("Estate::find ERROR: " . $e->getMessage(), 'ERROR');
+        return false;
+    }
+}
+
+public function getEstatePhotos($id_estate): array
+{
+    try {
+        // Vytiahne všetky fotky pre daný inzerát zo zložky photos
+        $stmt = $this->db->prepare("SELECT path FROM photos WHERE ID_estate = :id_estate ORDER BY is_main DESC");
+        $stmt->execute(['id_estate' => $id_estate]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        return [];
+    }
+}
 
     // Vytvorí nový inzerát nehnuteľnosti
     public function create(

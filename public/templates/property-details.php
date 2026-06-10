@@ -1,14 +1,62 @@
 <?php 
 include_once 'partials/header.php';
+
+// Načítanie modelov
+require_once '../../app/models/Post.php';
+
+$estateModel = new Estate();
+
+// 1. Chytíme ID z URL adresy
+$estateId = $_GET['id'] ?? 0;
+
+// 2. Vytiahneme detaily nehnuteľnosti a jej fotky
+$estate = $estateModel->findPublished($estateId);
+$photos = $estateModel->getEstatePhotos($estateId); // voláme našu novú metódu pre fotky
+
+// Mapovanie premenných z DB
+$title       = $estate['title'] ?? 'Bez názvu';
+$price       = $estate['price'] ?? 0;
+$beds        = $estate['bedrooms'] ?? 0;
+$baths       = $estate['bathrooms'] ?? 0;
+$sqft        = $estate['land_area'] ?? 0;
+$location    = $estate['location_name'] ?? 'Neznáma lokalita';
+$category    = $estate['category_name'] ?? 'Neznáma kategória';
+$description = $estate['text'] ?? 'Bez popisu.';
+$type        = $estate['offer_type'] ?? 'Sale';
+$year_built  = $estate['year_built'] ?? 'Nezadané';
+
+// Výpočet ceny za m²
+$price_per_sqm = ($sqft > 0) ? round($price / $sqft) : 0;
+
+// Informácie o agentovi / maklérovi
+$agent_name  = $estate['agent_name'] ?? 'Náš agent';
+$agent_email = $estate['agent_email'] ?? 'info@reality.sk';
+$agent_phone = $estate['phone'] ?? '+421 900 000 000';
+
+if (strtolower($type) === 'rent' || strtolower($type) === 'for rent') {
+    $badgeText = 'Na prenájom';
+    $badgeClass = 'bg-success';
+} else {
+    $badgeText = 'Na predaj';
+    $badgeClass = 'bg-danger';
+}
+
+// Určenie prvej (hlavnej) fotky pre úvodné pozadie inner-page-cover
+$mainBackground = "images/hero_bg_2.jpg"; 
+if (!empty($photos)) {
+    $mainBackground = "../" . htmlspecialchars($photos[0]['path']);
+}
 ?>
 
-    <div class="site-blocks-cover inner-page-cover overlay" style="background-image: url(../assets/images/hero_bg_2.jpg);" data-aos="fade" data-stellar-background-ratio="0.5">
+    <div class="site-blocks-cover inner-page-cover overlay" style="background-image: url('<?php echo $mainBackground; ?>');" data-aos="fade" data-stellar-background-ratio="0.5">
       <div class="container">
         <div class="row align-items-center justify-content-center text-center">
           <div class="col-md-10">
-            <span class="d-inline-block text-white px-3 mb-3 property-offer-type rounded">Property Details of</span>
-            <h1 class="mb-2">625 S. Berendo St</h1>
-            <p class="mb-5"><strong class="h2 text-success font-weight-bold">$1,000,500</strong></p>
+            <span class="d-inline-block text-white px-3 mb-3 property-offer-type rounded <?php echo $badgeClass; ?>">
+                <?php echo $badgeText; ?> - <?php echo htmlspecialchars($category); ?>
+            </span>
+            <h1 class="mb-2"><?php echo htmlspecialchars($title); ?></h1>
+            <p class="mb-5"><strong class="h2 text-success font-weight-bold"><?php echo number_format($price, 0, ',', ' '); ?> €</strong></p>
           </div>
         </div>
       </div>
@@ -18,129 +66,93 @@ include_once 'partials/header.php';
       <div class="container">
         <div class="row">
           <div class="col-lg-8">
+            
             <div>
               <div class="slide-one-item home-slider owl-carousel">
-                <div><img src="../assets/images/hero_bg_1.jpg" alt="Image" class="img-fluid"></div>
-                <div><img src="../assets/images/hero_bg_2.jpg" alt="Image" class="img-fluid"></div>
-                <div><img src="../assets/images/hero_bg_3.jpg" alt="Image" class="img-fluid"></div>
+                <?php if (!empty($photos)): ?>
+                    <?php foreach ($photos as $photo): ?>
+                        <div><img src="../<?php echo htmlspecialchars($photo['path']); ?>" alt="Fotka" class="img-fluid"></div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <div><img src="images/hero_bg_1.jpg" alt="Záložný obrázok" class="img-fluid"></div>
+                <?php endif; ?>
               </div>
             </div>
-            <div class="bg-white property-body border-bottom border-left border-right">
-              <div class="row mb-5">
+            
+            <div class="bg-white property-body border-bottom border-left border-right p-4">
+              <div class="row mb-5 align-items-center">
                 <div class="col-md-6">
-                  <strong class="text-success h1 mb-3">$1,000,500</strong>
+                  <strong class="text-success h1 mb-0"><?php echo number_format($price, 0, ',', ' '); ?> €</strong>
                 </div>
                 <div class="col-md-6">
-                  <ul class="property-specs-wrap mb-3 mb-lg-0  float-lg-right">
-                  <li>
-                    <span class="property-specs">Beds</span>
-                    <span class="property-specs-number">2 <sup>+</sup></span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">Baths</span>
-                    <span class="property-specs-number">2</span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">SQ FT</span>
-                    <span class="property-specs-number">7,000</span>
-                    
-                  </li>
-                </ul>
+                  <ul class="property-specs-wrap mb-3 mb-lg-0 float-lg-right">
+                    <li>
+                      <span class="property-specs">Izby</span>
+                      <span class="property-specs-number"><?php echo (int)$beds; ?></span>
+                    </li>
+                    <li>
+                      <span class="property-specs">Kúpeľne</span>
+                      <span class="property-specs-number"><?php echo (int)$baths; ?></span>
+                    </li>
+                    <li>
+                      <span class="property-specs">Rozloha</span>
+                      <span class="property-specs-number"><?php echo number_format($sqft, 0, ',', ' '); ?> m²</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
+              
               <div class="row mb-5">
                 <div class="col-md-6 col-lg-4 text-center border-bottom border-top py-3">
-                  <span class="d-inline-block text-black mb-0 caption-text">Home Type</span>
-                  <strong class="d-block">Condo</strong>
+                  <span class="d-inline-block text-black mb-0 caption-text">Typ Nehnuteľnosti</span>
+                  <strong class="d-block"><?php echo htmlspecialchars($category); ?></strong>
                 </div>
                 <div class="col-md-6 col-lg-4 text-center border-bottom border-top py-3">
-                  <span class="d-inline-block text-black mb-0 caption-text">Year Built</span>
-                  <strong class="d-block">2018</strong>
+                  <span class="d-inline-block text-black mb-0 caption-text">Lokalita</span>
+                  <strong class="d-block"><?php echo htmlspecialchars($location); ?></strong>
                 </div>
                 <div class="col-md-6 col-lg-4 text-center border-bottom border-top py-3">
-                  <span class="d-inline-block text-black mb-0 caption-text">Price/Sqft</span>
-                  <strong class="d-block">$520</strong>
+                  <span class="d-inline-block text-black mb-0 caption-text">Cena za m²</span>
+                  <strong class="d-block"><?php echo number_format($price_per_sqm, 0, ',', ' '); ?> € / m²</strong>
                 </div>
               </div>
-              <h2 class="h4 text-black">More Info</h2>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Assumenda aperiam perferendis deleniti vitae asperiores accusamus tempora facilis sapiente, quas! Quos asperiores alias fugiat sunt tempora molestias quo deserunt similique sequi.</p>
-              <p>Nisi voluptatum error ipsum repudiandae, autem deleniti, velit dolorem enim quaerat rerum incidunt sed, qui ducimus! Tempora architecto non, eligendi vitae dolorem laudantium dolore blanditiis assumenda in eos hic unde.</p>
-              <p>Voluptatum debitis cupiditate vero tempora error fugit aspernatur sint veniam laboriosam eaque eum, et hic odio quibusdam molestias corporis dicta! Beatae id magni, laudantium nulla iure ea sunt aliquam. A.</p>
+              
+              <h2 class="h4 text-black">Popis nehnuteľnosti</h2>
+              <p><?php echo nl2br(htmlspecialchars($description)); ?></p>
 
               <div class="row no-gutters mt-5">
                 <div class="col-12">
-                  <h2 class="h4 text-black mb-3">Gallery</h2>
+                  <h2 class="h4 text-black mb-3">Galéria</h2>
                 </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_1.jpg" class="image-popup gal-item"><img src="../assets/images/img_1.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_2.jpg" class="image-popup gal-item"><img src="../assets/images/img_2.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_3.jpg" class="image-popup gal-item"><img src="../assets/images/img_3.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_4.jpg" class="image-popup gal-item"><img src="../assets/images/img_4.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_5.jpg" class="image-popup gal-item"><img src="../assets/images/img_5.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_6.jpg" class="image-popup gal-item"><img src="../assets/images/img_6.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_7.jpg" class="image-popup gal-item"><img src="../assets/images/img_7.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_8.jpg" class="image-popup gal-item"><img src="../assets/images/img_8.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_1.jpg" class="image-popup gal-item"><img src="../assets/images/img_1.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_2.jpg" class="image-popup gal-item"><img src="../assets/images/img_2.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_3.jpg" class="image-popup gal-item"><img src="../assets/images/img_3.jpg" alt="Image" class="img-fluid"></a>
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                  <a href="../assets/images/img_4.jpg" class="image-popup gal-item"><img src="../assets/images/img_4.jpg" alt="Image" class="img-fluid"></a>
-                </div>
+                <?php if (!empty($photos)): ?>
+                    <?php foreach ($photos as $photo): ?>
+                        <div class="col-sm-6 col-md-4 col-lg-3">
+                          <a href="../<?php echo htmlspecialchars($photo['path']); ?>" class="image-popup gal-item">
+                              <img src="../<?php echo htmlspecialchars($photo['path']); ?>" alt="Fotka galéria" class="img-fluid">
+                          </a>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="text-muted px-3">K tejto nehnuteľnosti nie sú nahrané žiadne ďalšie fotky.</p>
+                <?php endif; ?>
               </div>
+              
             </div>
           </div>
+          
           <div class="col-lg-4">
-
-            <div class="bg-white widget border rounded">
-
-              <h3 class="h4 text-black widget-title mb-3">Contact Agent</h3>
-              <form action="" class="form-contact-agent">
-                <div class="form-group">
-                  <label for="name">Name</label>
-                  <input type="text" id="name" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label for="email">Email</label>
-                  <input type="email" id="email" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label for="phone">Phone</label>
-                  <input type="text" id="phone" class="form-control">
-                </div>
-                <div class="form-group">
-                  <input type="submit" id="phone" class="btn btn-primary" value="Send Message">
-                </div>
-              </form>
+            <div class="bg-white widget border rounded p-4 mb-4">
+              <h3 class="h4 text-black widget-title mb-3">Kontaktovať makléra</h3>
+              <div class="mb-3 border-bottom pb-3">
+                  <strong class="d-block text-black"><?php echo htmlspecialchars($agent_name); ?></strong>
+                  <span class="text-muted d-block">Tel: <?php echo htmlspecialchars($agent_phone); ?></span>
+                  <span class="text-muted d-block">E-mail: <?php echo htmlspecialchars($agent_email); ?></span>
+              </div>
+              
+              
             </div>
 
-            <div class="bg-white widget border rounded">
-              <h3 class="h4 text-black widget-title mb-3">Paragraph</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Velit qui explicabo, libero nam, saepe eligendi. Molestias maiores illum error rerum. Exercitationem ullam saepe, minus, reiciendis ducimus quis. Illo, quisquam, veritatis.</p>
-            </div>
-
+          
           </div>
           
         </div>
@@ -149,11 +161,10 @@ include_once 'partials/header.php';
 
     <div class="site-section site-section-sm bg-light">
       <div class="container">
-
         <div class="row">
           <div class="col-12">
             <div class="site-section-title mb-5">
-              <h2>Related Properties</h2>
+              <h2>Podobné ponuky</h2>
             </div>
           </div>
         </div>
@@ -161,113 +172,19 @@ include_once 'partials/header.php';
         <div class="row mb-5">
           <div class="col-md-6 col-lg-4 mb-4">
             <div class="property-entry h-100">
-              <a href="property-details.php" class="property-thumbnail">
-                <div class="offer-type-wrap">
-                  <span class="offer-type bg-danger">Sale</span>
-                  <span class="offer-type bg-success">Rent</span>
-                </div>
-                <img src="../assets/images/img_1.jpg" alt="Image" class="img-fluid">
+              <a href="home.php" class="property-thumbnail">
+                <img src="images/img_1.jpg" alt="Image" class="img-fluid">
               </a>
               <div class="p-4 property-body">
-                <a href="#" class="property-favorite"><span class="icon-heart-o"></span></a>
-                <h2 class="property-title"><a href="property-details.php">625 S. Berendo St</a></h2>
-                <span class="property-location d-block mb-3"><span class="property-icon icon-room"></span> 625 S. Berendo St Unit 607 Los Angeles, CA 90005</span>
-                <strong class="property-price text-primary mb-3 d-block text-success">$2,265,500</strong>
-                <ul class="property-specs-wrap mb-3 mb-lg-0">
-                  <li>
-                    <span class="property-specs">Beds</span>
-                    <span class="property-specs-number">2 <sup>+</sup></span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">Baths</span>
-                    <span class="property-specs-number">2</span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">SQ FT</span>
-                    <span class="property-specs-number">7,000</span>
-                    
-                  </li>
-                </ul>
-
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="property-entry h-100">
-              <a href="property-details.php" class="property-thumbnail">
-                <div class="offer-type-wrap">
-                  <span class="offer-type bg-danger">Sale</span>
-                  <span class="offer-type bg-success">Rent</span>
-                </div>
-                <img src="../assets/images/img_2.jpg" alt="Image" class="img-fluid">
-              </a>
-              <div class="p-4 property-body">
-                <a href="#" class="property-favorite active"><span class="icon-heart-o"></span></a>
-                <h2 class="property-title"><a href="property-details.php">871 Crenshaw Blvd</a></h2>
-                <span class="property-location d-block mb-3"><span class="property-icon icon-room"></span> 1 New York Ave, Warners Bay, NSW 2282</span>
-                <strong class="property-price text-primary mb-3 d-block text-success">$2,265,500</strong>
-                <ul class="property-specs-wrap mb-3 mb-lg-0">
-                  <li>
-                    <span class="property-specs">Beds</span>
-                    <span class="property-specs-number">2 <sup>+</sup></span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">Baths</span>
-                    <span class="property-specs-number">2</span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">SQ FT</span>
-                    <span class="property-specs-number">1,620</span>
-                    
-                  </li>
-                </ul>
-
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="property-entry h-100">
-              <a href="property-details.php" class="property-thumbnail">
-                <div class="offer-type-wrap">
-                  <span class="offer-type bg-info">Lease</span>
-                </div>
-                <img src="../assets/images/img_3.jpg" alt="Image" class="img-fluid">
-              </a>
-              <div class="p-4 property-body">
-                <a href="#" class="property-favorite"><span class="icon-heart-o"></span></a>
-                <h2 class="property-title"><a href="property-details.php">853 S Lucerne Blvd</a></h2>
-                <span class="property-location d-block mb-3"><span class="property-icon icon-room"></span> 853 S Lucerne Blvd Unit 101 Los Angeles, CA 90005</span>
-                <strong class="property-price text-primary mb-3 d-block text-success">$2,265,500</strong>
-                <ul class="property-specs-wrap mb-3 mb-lg-0">
-                  <li>
-                    <span class="property-specs">Beds</span>
-                    <span class="property-specs-number">2 <sup>+</sup></span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">Baths</span>
-                    <span class="property-specs-number">2</span>
-                    
-                  </li>
-                  <li>
-                    <span class="property-specs">SQ FT</span>
-                    <span class="property-specs-number">5,500</span>
-                    
-                  </li>
-                </ul>
-
+                <h2 class="property-title"><a href="home.php">Návrat na hlavný zoznam</a></h2>
+                <p class="text-muted">Pre zobrazenie ďalších podobných nehnuteľností navštívte našu kompletnú ponuku.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
-    <?php 
+<?php 
 include 'partials/footer.php';
 ?>
